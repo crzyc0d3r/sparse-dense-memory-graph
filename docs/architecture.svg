@@ -1,0 +1,213 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
+     width="960" height="844" viewBox="0 0 960 844" role="img" aria-labelledby="title description">
+  <title id="title">Sparse and dense memory retrieval with offline calibration</title>
+  <desc id="description">A query activates a topic graph and scores individual chunks in parallel.
+    Chunks from the top basins join the top dense matches in a deduplicated pool.
+    An adaptive gate blends topic support with dense scores to rank evidence for an answer.
+    The dashed path splits each candidate's dense probability among its source basins.
+    Offline KL calibration updates the basin adapter.</desc>
+  <defs>
+    <style>
+      text { font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif; text-anchor: middle; }
+      .heading { font-size: 29px; font-weight: 700; letter-spacing: -.6px; }
+      .label { font-size: 24px; font-weight: 650; letter-spacing: -.3px; }
+      .detail { font-size: 20px; font-weight: 400; }
+      .route { font-size: 19px; font-weight: 600; }
+      .paper { fill: #f8fafc; stroke: #d4dee8; }
+      .ink { fill: #152d48; }
+      .note { fill: #405772; }
+      .terminal { fill: #152d48; }
+      .reverse { fill: #fff; }
+      .sparse { color: #00766e; }
+      .dense { color: #285bc2; }
+      .offline { color: #b44b18; }
+      .online { color: #24415f; }
+      .teal-panel { fill: #e3f5f1; stroke: #83c8bb; }
+      .blue-panel { fill: #eaf0fe; stroke: #9cb9f5; }
+      .pool { fill: #fff; stroke: #64809c; }
+      .node { fill: #fff; stroke: #00766e; }
+      .core { fill: #00766e; stroke: #fff; }
+      .asset { fill: #fff; stroke: #a0b9e8; }
+      .selected { fill: #e1ebff; stroke: #477ce0; }
+      .lines { fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; }
+      .link { stroke-width: 3; }
+      .feedback { stroke-dasharray: 8 8; }
+      @media (prefers-color-scheme: dark) {
+        .paper { fill: #101b2a; stroke: #304157; }
+        .ink { fill: #f1f5fc; }
+        .note { fill: #c0cfe2; }
+        .terminal { fill: #dae8fa; }
+        .reverse { fill: #10213a; }
+        .sparse { color: #57e0cb; }
+        .dense { color: #8eb5ff; }
+        .offline { color: #ffad79; }
+        .online { color: #c1d4ea; }
+        .teal-panel { fill: #103633; stroke: #347d74; }
+        .blue-panel { fill: #192e50; stroke: #466a9d; }
+        .pool { fill: #203249; stroke: #849db9; }
+        .node { fill: #143b3f; stroke: #65dfcc; }
+        .core { fill: #5ff0d2; stroke: #16423e; }
+        .asset { fill: #213551; stroke: #4a688d; }
+        .selected { fill: #274783; stroke: #95bdff; }
+      }
+    </style>
+    <path id="arrow" d="M-7 -10 0 2 7 -10Z" fill="currentColor"/>
+    <g id="topic">
+      <circle r="14" fill="currentColor" opacity=".17"/>
+      <circle r="9" class="core" stroke-width="2.5"/>
+    </g>
+    <circle id="neighbor" r="5.5" class="node" stroke-width="2.4"/>
+    <g id="chunk" class="lines" stroke-width="2.3">
+      <path d="M10 7h8m6 0h20m6 0h16m6 0h12M10 13h22m6 0h9m6 0h16" opacity=".78"/>
+    </g>
+    <path id="score" d="M0 0h190" class="lines" stroke-width="9" opacity=".13"/>
+  </defs>
+
+  <rect class="paper" x="1" y="1" width="958" height="842" rx="24" stroke-width="2"/>
+
+  <!-- A single input feeds both retrieval paths. -->
+  <g class="sparse">
+    <path class="lines link" d="M444 82v5q0 17-17 17H270q-20 0-20 20v5"/>
+    <use xlink:href="#arrow" x="250" y="135"/>
+  </g>
+  <g class="dense">
+    <path class="lines link" d="M516 82v5q0 17 17 17h157q20 0 20 20v5"/>
+    <use xlink:href="#arrow" x="710" y="135"/>
+  </g>
+  <rect class="terminal" x="321" y="24" width="318" height="60" rx="30"/>
+  <path d="M350 51v6m7-13v20m7-26v32m7-23v14m7-20v26m7-18v10"
+        stroke="#20bba6" stroke-linecap="round" stroke-width="4"/>
+  <text class="label reverse" x="506" y="62">Query embedding</text>
+
+  <!-- Sparse path. Contours group the topics into basins. -->
+  <g class="sparse" fill="currentColor">
+    <text class="heading" x="250" y="166">Sparse attractor</text>
+    <text class="detail note" x="250" y="193">Semantic and associative links</text>
+    <g transform="translate(250 273)">
+      <g stroke="currentColor" stroke-width="1.5" fill-opacity=".055" stroke-opacity=".25">
+        <path d="M-157 11C-175-25-135-65-91-61S-49-39-27-32 26-47 53-59 145-62 158-22 139 27 106 32 67 71 18 64-23 29-67 37-142 48-157 11Z"/>
+        <path d="M-140 10C-158-17-124-52-92-49S-55-23-26-21 25-36 61-47 130-51 144-20 129 16 95 21 59 57 19 51-20 16-67 24-127 33-140 10Z"/>
+        <path d="M-123 6C-140-17-112-39-90-36S-51-17-58 0-109 22-123 6ZM46-17C57-37 118-47 126-19S83 15 61 9 40-7 46-17ZM-10 19C-5 3 12 3 32 8S56 42 26 40-15 34-10 19Z"/>
+      </g>
+      <g class="lines" stroke-width="2.3">
+        <path d="M-133 6-98-35-83-7-133 6-95 29-83-7-48-31-98-35M-48-31-19 1-83-7-42 23-19 1 16 29 51 13 75-16 119 6 128-28 75-16 92-43 128-28M51 13 22-7 75-16M16 29 22-7-19 1" opacity=".5"/>
+        <path d="M-83-7Q-16-77 75-16M-83-7Q-47 57 16 29M16 29Q94 64 119 6" stroke-dasharray="4 6"/>
+      </g>
+      <use xlink:href="#neighbor" x="-133" y="6"/>
+      <use xlink:href="#neighbor" x="-98" y="-35"/>
+      <use xlink:href="#neighbor" x="-95" y="29"/>
+      <use xlink:href="#neighbor" x="-48" y="-31"/>
+      <use xlink:href="#neighbor" x="-42" y="23"/>
+      <use xlink:href="#neighbor" x="-19" y="1"/>
+      <use xlink:href="#neighbor" x="22" y="-7"/>
+      <use xlink:href="#neighbor" x="51" y="13"/>
+      <use xlink:href="#neighbor" x="92" y="-43"/>
+      <use xlink:href="#neighbor" x="119" y="6"/>
+      <use xlink:href="#neighbor" x="128" y="-28"/>
+      <use xlink:href="#topic" x="-83" y="-7"/>
+      <use xlink:href="#topic" x="16" y="29"/>
+      <use xlink:href="#topic" x="75" y="-16"/>
+    </g>
+    <rect class="teal-panel" x="64" y="352" width="372" height="78" rx="14" stroke-width="1.5"/>
+    <text class="label ink" x="250" y="384">Basin adapter</text>
+    <text class="detail note" x="250" y="412">Settle topic weights over <tspan font-style="italic">T</tspan> steps</text>
+  </g>
+
+  <!-- Dense path. The two strongest matches are highlighted. -->
+  <g class="dense" fill="currentColor">
+    <text class="heading" x="710" y="166">Dense retrieval</text>
+    <text class="detail note" x="710" y="193">Query and chunk embeddings</text>
+    <g transform="translate(556 211)">
+      <g stroke-width="1.6">
+        <rect class="asset" width="96" height="20" rx="4"/>
+        <rect class="selected" y="26" width="96" height="20" rx="4"/>
+        <rect class="asset" y="52" width="96" height="20" rx="4"/>
+        <rect class="selected" y="78" width="96" height="20" rx="4"/>
+        <rect class="asset" y="104" width="96" height="20" rx="4"/>
+      </g>
+      <use xlink:href="#chunk" opacity=".6"/>
+      <use xlink:href="#chunk" y="26"/>
+      <use xlink:href="#chunk" y="52" opacity=".6"/>
+      <use xlink:href="#chunk" y="78"/>
+      <use xlink:href="#chunk" y="104" opacity=".6"/>
+      <g transform="translate(120 10)">
+        <use xlink:href="#score"/>
+        <use xlink:href="#score" y="26"/>
+        <use xlink:href="#score" y="52"/>
+        <use xlink:href="#score" y="78"/>
+        <use xlink:href="#score" y="104"/>
+        <g class="lines" stroke-width="9">
+          <path d="M0 0h73M0 52h44M0 104h98" opacity=".4"/>
+          <path d="M0 26h175M0 78h148"/>
+        </g>
+      </g>
+    </g>
+    <rect class="blue-panel" x="524" y="352" width="372" height="78" rx="14" stroke-width="1.5"/>
+    <text class="label ink" x="710" y="384">Dense scores</text>
+    <text class="detail note" x="710" y="412">Rank chunks by scaled dot product</text>
+  </g>
+
+  <!-- Both paths contribute chunks to the same pool. -->
+  <g class="sparse" fill="currentColor">
+    <path class="lines link" d="M150 430v53q0 21 21 21h137"/>
+    <use xlink:href="#arrow" transform="translate(315 504) rotate(-90)"/>
+    <text class="route" x="233" y="480">Top basins</text>
+  </g>
+  <g class="dense" fill="currentColor">
+    <path class="lines link" d="M810 430v53q0 21-21 21H652"/>
+    <use xlink:href="#arrow" transform="translate(645 504) rotate(90)"/>
+    <text class="route" x="727" y="480">Top chunks</text>
+  </g>
+  <rect class="pool" x="320" y="462" width="320" height="84" rx="16" stroke-width="2"/>
+  <g stroke-width="2.5" stroke="currentColor" fill="currentColor" fill-opacity=".15">
+    <circle class="sparse" cx="361" cy="504" r="17"/>
+    <circle class="dense" cx="381" cy="504" r="17"/>
+  </g>
+  <text class="label ink" x="515" y="497">Candidate pool</text>
+  <text class="detail note" x="515" y="525">Remove duplicates</text>
+
+  <!-- Feedback comes from the pool, before the gate. Only the adapter is trained. -->
+  <g class="offline" fill="currentColor">
+    <path class="lines link feedback" d="M412 547v3q0 22-22 22H272q-22 0-22 22v5"/>
+    <use xlink:href="#arrow" x="250" y="604"/>
+    <text class="heading" x="250" y="637">Offline calibration</text>
+    <text class="detail note" x="250" y="668">Split each chunk’s dense probability</text>
+    <text class="detail note" x="250" y="694">equally among its source basins.</text>
+
+    <g transform="translate(250 713)">
+      <rect x="-33" width="66" height="12" rx="6"/>
+      <path class="lines" stroke-width="2.5" d="M0 12v22M-76 34v-4q0-7 7-7H69q7 0 7 7v4"/>
+      <g fill-opacity=".17" stroke="currentColor" stroke-width="2">
+        <circle cx="-76" cy="41" r="10"/>
+        <circle cy="41" r="10"/>
+        <circle cx="76" cy="41" r="10"/>
+      </g>
+      <circle cx="-76" cy="41" r="4"/>
+      <circle cy="41" r="4"/>
+      <circle cx="76" cy="41" r="4"/>
+    </g>
+    <text class="route" x="250" y="802">Minimize KL divergence</text>
+    <path class="lines link feedback" d="M130 795H55q-25 0-25-25V416q0-25 25-25"/>
+    <use xlink:href="#arrow" transform="translate(59 391) rotate(-90)"/>
+  </g>
+
+  <!-- Online ranking combines two signals for each candidate. -->
+  <g class="online">
+    <path class="lines link" d="M548 547v3q0 22 22 22h118q22 0 22 22v5"/>
+    <use xlink:href="#arrow" x="710" y="604"/>
+    <text class="heading ink" x="710" y="637">Adaptive fusion</text>
+    <text class="detail note" x="710" y="668">A sigmoid gate blends sparse support</text>
+    <text class="detail note" x="710" y="694">and dense scores for each chunk.</text>
+    <g transform="translate(710 721)">
+      <path class="sparse lines" stroke-width="8" d="M-113 -4h46c30 0 32 14 67 14"/>
+      <path class="dense lines" stroke-width="8" d="M113 -4H67c-30 0-32 14-67 14"/>
+      <path class="lines link" d="M0 10v27"/>
+      <circle r="7" cy="10" fill="currentColor"/>
+      <use xlink:href="#arrow" y="41"/>
+    </g>
+    <rect class="terminal" x="506" y="768" width="408" height="54" rx="27"/>
+    <text class="reverse" x="626" y="802" font-size="21" font-weight="600">Ranked evidence</text>
+    <path class="reverse" d="M727 794h22l-7-7 2-2 11 10-11 10-2-2 7-7h-22Z"/>
+    <text class="reverse" x="826" y="802" font-size="21" font-weight="600">Answer</text>
+  </g>
+</svg>
