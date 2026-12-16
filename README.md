@@ -19,7 +19,7 @@ Long-horizon LLM agent memory systems commonly separate coarse associative topic
 1. **Dual Semantic + Episodic-Associative Topic Graph**: Organizes episodic memory into topic basins $`m_i = \{\mathrm{summary}_i, e_i, \mathcal{C}_i, \mathrm{conf}_i\}`$ connected by symmetric degree-normalized semantic similarity $`W_{\mathrm{sem}}`$ and episodic-metadata associative links $`W_{\mathrm{assoc}}`$.
 2. **Sparse Attractor (SA) Settling**: Propagates query-conditioned, threshold-sparsified topic activations across $`W_{\mathrm{sem}}`$ and $`W_{\mathrm{assoc}}`$ for $`T`$ recurrent steps to produce a settled topic posterior $`P_{\mathrm{att}}(i \mid q)`$.
 3. **Sparse-to-Dense (S2D) Activation & Adaptive Fusion**: Expands the candidate chunk pool by uniting raw dense Top-$`k_{\mathrm{DR}}`$ chunks with chunks attached to the Top-$`k_{\mathrm{basin}}`$ activated basins, projects basin posteriors down to chunk-level support $`s^{\mathrm{s2d}}(c, q)`$, and combines standardized dense and sparse signals through a query- and chunk-conditioned sigmoid gate $`\mathrm{Gate}(f_{qc}) \in (0, 1)`$.
-4. **Dense-to-Sparse (D2S) Feedback Calibration**: Aggregates chunk-level dense posteriors $`P_{\mathrm{dense}}(c \mid q)`$ back to source basins via uniform source normalization $`\rho_i(c)`$ to form $`D_i(q)`$, and updates the shared attractor adapter weights $`\phi`$ via reverse-mode backpropagation on $`\operatorname{KL}(P_{\mathrm{cal}}(\cdot \mid q) \,\Vert\, P_{\mathrm{att}}(\cdot \mid q))`$.
+4. **Dense-to-Sparse (D2S) Feedback Calibration**: Aggregates chunk-level dense posteriors $`P_{\mathrm{dense}}(c \mid q)`$ back to source basins via uniform source normalization $`\rho_i(c)`$ to form $`D_i(q)`$, and updates the shared attractor adapter weights $`\phi`$ via reverse-mode backpropagation on $`\mathrm{KL}(P_{\mathrm{cal}}(\cdot \mid q) \,\Vert\, P_{\mathrm{att}}(\cdot \mid q))`$.
 
 ---
 
@@ -62,7 +62,7 @@ For a query embedding $`e_q \in \mathbb{R}^d`$, the cue logits initialize the ba
 ```math
 \ell_i^0 = \frac{e_q^\top e_i}{\sqrt{d}},
 \qquad
-p^{(0)} = \operatorname{softmax}\!\left(\frac{\ell^0}{\tau_{\mathrm{topic}}}\right).
+p^{(0)} = \mathrm{softmax}\!\left(\frac{\ell^0}{\tau_{\mathrm{topic}}}\right).
 ```
 
 The shared adapter $`f_\phi`$ takes the feature vector
@@ -96,7 +96,7 @@ If $`\sum_j \tilde{p}^{(t)}_j \le 10^{-12}`$, use $`\tilde{p}^{(t)} = p^{(t)}`$ 
 u^{(t)}_i &= \beta r_i \ell_i^0
   + \sum_{j=1}^K B_{ij}(q)\!\left(\tilde{p}^{(t)}_i + \tilde{p}^{(t)}_j\right) - \theta_i, \\[6pt]
 p^{(t+1)} &= (1-\lambda)p^{(t)}
-  + \lambda\,\operatorname{softmax}\!\left(\frac{u^{(t)}}{\tau_{\mathrm{topic}}}\right).
+  + \lambda\,\mathrm{softmax}\!\left(\frac{u^{(t)}}{\tau_{\mathrm{topic}}}\right).
 \end{aligned}
 ```
 
@@ -109,8 +109,8 @@ The candidate pool $`\mathcal{C}_q`$ combines the highest-scoring dense matches 
 ```math
 \begin{aligned}
 \mathrm{DR}_{\mathrm{raw}}(c, q) &= \frac{e_q^\top e_c}{\sqrt{d}}, \\[6pt]
-\mathcal{B}_q &= \operatorname{TopK}\!\left(P_{\mathrm{att}}(\cdot \mid q), k_{\mathrm{basin}}\right), \\[6pt]
-\mathcal{C}_q &= \operatorname{TopK}\!\left(\mathrm{DR}_{\mathrm{raw}}(\cdot, q), k_{\mathrm{DR}}\right)
+\mathcal{B}_q &= \mathrm{TopK}\!\left(P_{\mathrm{att}}(\cdot \mid q), k_{\mathrm{basin}}\right), \\[6pt]
+\mathcal{C}_q &= \mathrm{TopK}\!\left(\mathrm{DR}_{\mathrm{raw}}(\cdot, q), k_{\mathrm{DR}}\right)
   \cup \bigcup_{i \in \mathcal{B}_q} \mathcal{C}_i.
 \end{aligned}
 ```
@@ -140,8 +140,8 @@ Standardize the dense scores and the weighted sparse mixture across $`\mathcal{C
 
 ```math
 \begin{aligned}
-\alpha_g &= \operatorname{Gate}(f_{qc}) = \sigma(w_g^\top f_{qc} + b_g) \in (0,1), \\[4pt]
-\operatorname{score}(c \mid q) &= (1-\alpha_g)\,\mathrm{DR}(c, q) + \alpha_g\,s^{\mathrm{s2d}}(c, q).
+\alpha_g &= \mathrm{Gate}(f_{qc}) = \sigma(w_g^\top f_{qc} + b_g) \in (0,1), \\[4pt]
+\mathrm{score}(c \mid q) &= (1-\alpha_g)\,\mathrm{DR}(c, q) + \alpha_g\,s^{\mathrm{s2d}}(c, q).
 \end{aligned}
 ```
 
@@ -153,7 +153,7 @@ For a nonempty candidate pool, normalize the raw dense scores across chunks.
 
 ```math
 P_{\mathrm{dense}}(c \mid q) =
-\operatorname{softmax}_{c \in \mathcal{C}_q}\!\left(
+\mathrm{softmax}_{c \in \mathcal{C}_q}\!\left(
   \frac{\mathrm{DR}_{\mathrm{raw}}(c, q)}{\tau_{\mathrm{dense}}}
 \right).
 ```
@@ -173,7 +173,7 @@ By default, the calibration target is $`P_{\mathrm{cal}}(i \mid q) = D_i(q)`$. W
 Offline calibration updates $`\phi`$ by minimizing the KL divergence
 
 ```math
-\operatorname{KL}\!\left(
+\mathrm{KL}\!\left(
   P_{\mathrm{cal}}(\cdot \mid q) \,\Vert\, P_{\mathrm{att}}(\cdot \mid q; \phi)
 \right)
 ```
