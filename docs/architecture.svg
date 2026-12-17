@@ -10,29 +10,13 @@
     <style>
       text { font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif; text-anchor: middle; }
       .heading { font-size: 29px; font-weight: 700; letter-spacing: -.6px; }
-      .label { font-size: 24px; font-weight: 650; letter-spacing: -.3px; }
+      .label { font-size: 24px; font-weight: 700; letter-spacing: -.3px; }
       .detail { font-size: 20px; font-weight: 400; }
       .route { font-size: 19px; font-weight: 600; }
-      .paper { fill: #f8fafc; stroke: #d4dee8; }
-      .ink { fill: #152d48; }
-      .note { fill: #405772; }
-      .terminal { fill: #152d48; }
-      .reverse { fill: #fff; }
-      .sparse { color: #00766e; }
-      .dense { color: #285bc2; }
-      .offline { color: #b44b18; }
-      .online { color: #24415f; }
-      .teal-panel { fill: #e3f5f1; stroke: #83c8bb; }
-      .blue-panel { fill: #eaf0fe; stroke: #9cb9f5; }
-      .pool { fill: #fff; stroke: #64809c; }
-      .node { fill: #fff; stroke: #00766e; }
-      .core { fill: #00766e; stroke: #fff; }
-      .asset { fill: #fff; stroke: #a0b9e8; }
-      .selected { fill: #e1ebff; stroke: #477ce0; }
       .lines { fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; }
       .link { stroke-width: 3; }
       .feedback { stroke-dasharray: 8 8; }
-      @media (prefers-color-scheme: dark) {
+
         .paper { fill: #101b2a; stroke: #304157; }
         .ink { fill: #f1f5fc; }
         .note { fill: #c0cfe2; }
@@ -49,7 +33,6 @@
         .core { fill: #5ff0d2; stroke: #16423e; }
         .asset { fill: #213551; stroke: #4a688d; }
         .selected { fill: #274783; stroke: #95bdff; }
-      }
     </style>
     <path id="arrow" d="M-7 -10 0 2 7 -10Z" fill="currentColor"/>
     <g id="topic">
@@ -160,8 +143,8 @@
   </g>
   <rect class="pool" x="320" y="462" width="320" height="84" rx="16" stroke-width="2"/>
   <g stroke-width="2.5" stroke="currentColor" fill="currentColor" fill-opacity=".15">
-    <circle class="sparse" cx="361" cy="504" r="17"/>
-    <circle class="dense" cx="381" cy="504" r="17"/>
+    <circle class="sparse" stroke="#57e0cb" fill="#57e0cb" cx="361" cy="504" r="17"/>
+    <circle class="dense" stroke="#8eb5ff" fill="#8eb5ff" cx="381" cy="504" r="17"/>
   </g>
   <text class="label ink" x="515" y="497">Candidate pool</text>
   <text class="detail note" x="515" y="525">Remove duplicates</text>
