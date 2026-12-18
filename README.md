@@ -198,6 +198,73 @@ using analytical backpropagation through all $`T`$ settling steps and a backtrac
 - `tests/test_models_and_graph.py` — Unit tests for input validation, caller-mutation immutability, multi-basin $`\rho_i(c)`$ normalization, graph symmetry, zero diagonals, and isolated nodes.
 - `tests/test_attractor_and_fusion.py` — Unit tests for controlled 4-D geometric associative bridge retrieval, 6-basin natural-language Recall@3/NDCG@3 gains, simplex/gate invariants, and settling convergence.
 - `tests/test_calibration_and_cli.py` — Unit tests verifying analytical gradients against central finite differences, monotonic D2S KL calibration, zero-network offline LLM fallback, `PYTHONHASHSEED` determinism, and CLI execution.
+- `tests/test_use_cases.py` — Unit, causation, split-isolation, determinism, and benchmark harness tests covering all practical use cases and offline benchmarks.
+- `use_cases/__init__.py` — Exports practical use-case runners, scenario builders, and `run_all_use_cases`.
+- `use_cases/__main__.py` — CLI entry point enabling `python -m use_cases` and `python -m use_cases --json`.
+- `use_cases/contract_compliance_audit.py` — Cross-clause enterprise legal and compliance obligation tracing with shared multi-basin source normalization and standalone policy precision checks.
+- `use_cases/clinical_care_continuity.py` — Longitudinal multi-encounter clinical care and drug-interaction reconciliation with explicit associative edges, confidence-conditioned controls, and 3-way Dense vs. unsettled vs. settled ablation.
+- `use_cases/adaptive_support_calibration.py` — Offline dense-to-sparse KL calibration for customer-support memory with strict train/held-out split enforcement and unseen cross-graph transfer evaluation.
+- `benchmarks/__init__.py` — Exports offline benchmark runner `run_benchmarks`.
+- `benchmarks/bench_use_cases.py` — Offline wall-clock latency, peak memory, fair baseline, and multi-scale graph scaling benchmark harness.
+
+---
+
+## Practical Use Cases
+
+Three standalone, deterministic, zero-network operational use cases under `use_cases/` exercise the core `TopicGraph`, `SparseAttractor`, `SparseDenseRetriever`, `MemoryLLMAdapter`, and offline KL calibration pipeline:
+
+1. **Cross-Clause Enterprise Contract & Compliance Audit (`use_cases/contract_compliance_audit.py`)**
+   - **Problem**: Trace multi-hop regulatory and liability obligations across commercial MSA rollouts, GDPR Art. 28 DPA subprocessor clauses, and cyber-indemnity addenda when operational queries share surface vocabulary with unrelated marketing or uptime-SLA distractors.
+   - **Core Mechanisms**: Exercises `TopicGraph` episodic negotiation links (`prev_session`, `entities`, `events`), shared multi-basin chunk normalization (`source_weight`, splitting a cross-referenced governance clause equally with weight `0.5` across two basins), recurrent `SparseAttractor` settling, and grounded `MemoryLLMAdapter(force_offline=True)` compliance briefs.
+   - **Measured Quality**: Lifts multi-hop bridge recovery from `0.00` (raw dense Top-3) to `1.00`, Recall@3 from `0.75` to `1.00`, and NDCG@3 from `0.730` to `0.960`, while maintaining `1.00` Top-1 accuracy on isolated billing and WORM archival policy queries.
+
+2. **Longitudinal Clinical Care & Drug-Interaction Continuity (`use_cases/clinical_care_continuity.py`)**
+   - **Problem**: Reconcile patient-facing symptoms and outpatient contrast-CT orders against distant pharmacy and nephrology contraindication records expressed in pharmacological terminology.
+   - **Core Mechanisms**: Exercises explicit weighted `associative_edges`, `causal_links`, basin confidence conditioning of attractor reliability controls, adaptive sigmoid gate separation between associative and standalone queries, and an embedded 3-way ablation (Raw Dense vs. `steps=0` Unsettled vs. `steps=4` Recurrent Sparse Attractor).
+   - **Measured Quality**: Lifts contraindication recovery from `0.00` (Dense) and `0.00` (`steps=0` Unsettled) to `1.00` (`steps=4` Settled), Recall@3 from `0.75` to `1.00`, and NDCG@3 from `0.807` to `0.960`, while preserving `1.00` Top-1 accuracy on standalone immunization and allergy queries across `K = 8, 24, 48` basins.
+
+3. **Offline Dense-to-Sparse Support Memory Calibration & Transfer (`use_cases/adaptive_support_calibration.py`)**
+   - **Problem**: Recover multi-hop Tier-1 to Tier-3 escalation retrieval from a cold-start `AdapterParameters` configuration that under-weights associative links, without memorizing training tickets or harming standalone precision.
+   - **Core Mechanisms**: Runs `SparseDenseRetriever.calibrate(..., use_uncertainty_weight=True)` for 20 epochs via analytical reverse-mode KL gradients and Armijo line search on a training escalation cluster using gold-mixed dense-to-sparse targets (`alpha=0.75-0.85`), enforcing zero query/chunk/basin overlap against a disjoint held-out cluster and evaluating zero-shot transfer on an independent tenant `TopicGraph`.
+   - **Measured Quality**: Monotonically reduces calibration KL from `0.8641` to `0.3832` (`-0.4809`), lifting held-out Recall@3 from `0.75` to `1.00` (bridge recovery `0.00` to `1.00`) and unseen cross-graph transfer Recall@3 from `0.75` to `1.00` (bridge recovery `0.00` to `1.00`) while holding standalone Top-1 precision at `1.00`.
+
+Run all three use cases (or target one with `--use-case <slug>`):
+
+```bash
+python -m use_cases
+python -m use_cases --json
+```
+
+---
+
+## Benchmarks
+
+`benchmarks/bench_use_cases.py` measures real wall-clock latency (`time.perf_counter`, after a warmup pass) and isolated peak traced memory (`tracemalloc`, run outside the timing loop so profiling overhead does not affect latency) against apples-to-apples raw-dense and uncalibrated baselines. All quality metrics are strictly deterministic offline (`PYTHONHASHSEED`-invariant); timing figures vary with host CPU load.
+
+Run the benchmark suite:
+
+```bash
+python -m benchmarks.bench_use_cases
+python -m benchmarks.bench_use_cases --runs 12 --seed 42 --json
+```
+
+### Measured Local Results (Python 3.13.9, Windows, `--runs 12 --seed 42`)
+
+Throughput (`ops/s`) measures complete multi-query use-case executions per second (4 queries each in `contract_compliance_audit` and `clinical_care_continuity`; 20-epoch offline calibration plus pre/post held-out and transfer evaluation in `adaptive_support_calibration`).
+
+| Use Case | Workload Mean (ms) | p50 (ms) | p95 (ms) | Throughput (ops/s) | Peak Mem (KiB) | Apples-to-Apples Baseline | Key Quality Lift |
+|---|---:|---:|---:|---:|---:|---|---|
+| `contract_compliance_audit` | 3.35 | 2.92 | 4.56 | 298.6 | 39.1 | Raw dense: 1.58 ms (SA retrieval-only: 2.57 ms, 1.63x) | Recall@3 `0.75 -> 1.00`, Bridge `0.00 -> 1.00`, Standalone Top-1 `1.00` |
+| `clinical_care_continuity` | 5.66 | 5.46 | 7.03 | 176.8 | 45.5 | Raw dense: 1.16 ms (SA retrieval-only: 2.65 ms, 2.29x) | Recall@3 `0.75 -> 1.00` (`T=0` also `0.75`), Contraindications `0.00 -> 1.00` |
+| `adaptive_support_calibration` | 34.56 | 34.03 | 37.71 | 28.9 | 52.2 | Uncalibrated eval-only: 2.42 ms (Cal-only: 30.78 ms; post-cal eval: 2.67 ms, 1.11x) | KL `0.8641 -> 0.3832`, Held-out & Transfer Recall@3 `0.75 -> 1.00` |
+
+### Multi-Scale Graph Scaling (`clinical_care_continuity`, `steps=4`, `tau_topic=0.04`, `--runs 12`)
+
+| Graph Size (`K` basins / chunks) | SA Retrieval Mean / p50 (ms) | Raw Dense Mean / p50 (ms) | Peak Mem (KiB) | Dense Recall@3 | Unsettled (`T=0`) Recall@3 | Fused Recall@3 | Contraindication Recovery |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| `K = 8` / 15 chunks | 2.64 / 2.64 | 1.16 / 1.15 | 22.9 | 0.75 | 0.75 | 1.00 | 1.00 |
+| `K = 24` / 31 chunks | 4.78 / 4.62 | 1.74 / 1.80 | 39.0 | 0.75 | 0.75 | 1.00 | 1.00 |
+| `K = 48` / 55 chunks | 6.97 / 6.97 | 1.61 / 1.61 | 91.7 | 0.75 | 0.75 | 1.00 | 1.00 |
 
 ---
 
